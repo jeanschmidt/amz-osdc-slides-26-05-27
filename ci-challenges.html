@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CI Challenges</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; width: 100%; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #0f172a;
+        padding: 36px 50px; display: flex; flex-direction: column;
+        justify-content: flex-start; align-items: center; color: white;
+        overflow: hidden;
+      }
+      .header { text-align: center; margin-bottom: 24px; }
+      .header h1 {
+        font-size: 2.6rem; font-weight: 700; letter-spacing: -1px;
+        background: linear-gradient(90deg, #38bdf8, #818cf8);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      }
+      .header p { font-size: 0.95rem; color: rgba(148,163,184,0.35); margin-top: 6px; }
+
+      /* Stats ribbon */
+      .stat-ribbon {
+        display: flex; gap: 30px; justify-content: center; margin-bottom: 30px;
+      }
+      .ribbon-stat {
+        text-align: center; padding: 0 16px;
+        border-right: 1px solid rgba(56,189,248,0.15);
+      }
+      .ribbon-stat:last-child { border-right: none; }
+      .ribbon-stat .num {
+        font-size: 2rem; font-weight: 800;
+        background: linear-gradient(135deg, #38bdf8, #818cf8);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      }
+      .ribbon-stat .label { font-size: 0.7rem; color: rgba(148,163,184,0.35); margin-top: 2px; }
+
+      /* Horizontal timeline flow */
+      .timeline {
+        width: 100%; max-width: 1500px; position: relative;
+        display: flex; flex-direction: column; gap: 0;
+      }
+
+      /* Connector line running down the left side */
+      .timeline::before {
+        content: ''; position: absolute; left: 24px; top: 30px; bottom: 30px;
+        width: 2px; background: linear-gradient(180deg, #38bdf8, rgba(56,189,248,0.15));
+      }
+
+      .timeline-row {
+        display: flex; gap: 0; align-items: stretch;
+      }
+
+      /* The node/dot on the timeline */
+      .tl-node {
+        flex-shrink: 0; width: 50px; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; position: relative;
+      }
+      .tl-dot {
+        width: 12px; height: 12px; border-radius: 50%;
+        background: #38bdf8; border: 2px solid #0f172a;
+        box-shadow: 0 0 8px rgba(56,189,248,0.4);
+        position: relative; z-index: 1;
+      }
+
+      /* Horizontal connector from dot to card */
+      .tl-connector {
+        flex-shrink: 0; width: 20px; display: flex; align-items: center;
+      }
+      .tl-connector::before {
+        content: ''; width: 100%; height: 2px;
+        background: rgba(56,189,248,0.2);
+      }
+
+      /* The challenge card */
+      .tl-card {
+        flex: 1; background: rgba(56,189,248,0.03);
+        border: 1px solid rgba(56,189,248,0.1);
+        border-radius: 12px; padding: 14px 20px;
+        margin: 5px 0; display: flex; gap: 16px; align-items: flex-start;
+        transition: border-color 0.3s;
+      }
+      .tl-card:hover { border-color: rgba(56,189,248,0.25); }
+
+      .tl-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+
+      .tl-content { flex: 1; min-width: 0; }
+      .tl-content h3 {
+        font-size: 0.95rem; margin-bottom: 4px; display: flex;
+        align-items: center; gap: 10px; color: #e2e8f0;
+      }
+      .tl-content p { font-size: 0.78rem; color: rgba(148,163,184,0.4); line-height: 1.45; }
+      .tl-content .fix {
+        font-size: 0.75rem; color: #7cb342; font-weight: 600; margin-top: 5px;
+      }
+
+      .badge-fixed {
+        background: rgba(124,179,66,0.12); color: #7cb342;
+        padding: 2px 8px; border-radius: 10px; font-size: 0.6rem; font-weight: 600;
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>Migration Challenges</h1>
+      <p>80+ issues tracked across the EC2 → K8s migration — six of the most architecturally interesting</p>
+    </div>
+
+    <div class="stat-ribbon">
+      <div class="ribbon-stat"><div class="num">84</div><div class="label">issues tracked</div></div>
+      <div class="ribbon-stat"><div class="num">60+</div><div class="label">resolved</div></div>
+      <div class="ribbon-stat"><div class="num">3</div><div class="label">months</div></div>
+      <div class="ribbon-stat"><div class="num">0</div><div class="label">CI outages from migration</div></div>
+    </div>
+
+    <div class="timeline">
+
+      <div class="timeline-row">
+        <div class="tl-node"><div class="tl-dot"></div></div>
+        <div class="tl-connector"></div>
+        <div class="tl-card">
+          <div class="tl-icon">&#x1F310;</div>
+          <div class="tl-content">
+            <h3>IPv4 Address Exhaustion <span class="badge-fixed">FIXED</span></h3>
+            <p>VPC ran out of IPv4s at scale — one IP per runner pod &times; thousands of bursty pods. Triaged as CRITICAL.</p>
+            <div class="fix">-> Full IPv6-only EKS cluster recreate (no in-place v4&harr;v6); /80 prefix per node + IPv4 SNAT for github.com / ghcr.io / S3</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-row">
+        <div class="tl-node"><div class="tl-dot"></div></div>
+        <div class="tl-connector"></div>
+        <div class="tl-card">
+          <div class="tl-icon">&#x1F4E6;</div>
+          <div class="tl-content">
+            <h3>Bin-Packing: Karpenter &ne; MostAllocated <span class="badge-fixed">FIXED</span></h3>
+            <p><code>kube-scheduler</code>'s MostAllocated only matters once nodes exist; Karpenter provisions just-in-time and never repacks. AWS has no native "compact running nodes" primitive.</p>
+            <div class="fix">-> Built node-compactor controller: taints underutilized nodes (no eviction); Karpenter's WhenEmpty deletes them once drained. Per-fleet cooldowns + anti-flap.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-row">
+        <div class="tl-node"><div class="tl-dot"></div></div>
+        <div class="tl-connector"></div>
+        <div class="tl-card">
+          <div class="tl-icon">&#x1F50C;</div>
+          <div class="tl-content">
+            <h3>kubectl exec WebSocket Drops <span class="badge-fixed">FIXED</span></h3>
+            <p>runner-container-hooks default <code>kubectl exec</code> per step. EKS API-server websocket drops on node rotations cancelled in-flight CI jobs mid-run.</p>
+            <div class="fix">-> Forked runner-container-hooks (v0.8.13): long-lived Python RPC server inside the workflow pod — reconnect-safe, no API-server dependency mid-job</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-row">
+        <div class="tl-node"><div class="tl-dot"></div></div>
+        <div class="tl-connector"></div>
+        <div class="tl-card">
+          <div class="tl-icon">&#x1F3AF;</div>
+          <div class="tl-content">
+            <h3>Proactive Capacity + Master/Master HA <span class="badge-fixed">FIXED</span></h3>
+            <p>Cold Karpenter scaling + GPU Capacity Blocks = 5-10 min queue on first job. No native "warm pool" for k8s + GHA labels.</p>
+            <div class="fix">-> 4-tier PriorityClass ladder: placeholder-runner -&gt; arc-runner -&gt; placeholder-workflow -&gt; arc-workflow. Same labels in us-east-2 + us-west-1 — GitHub routes active/active.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-row">
+        <div class="tl-node"><div class="tl-dot"></div></div>
+        <div class="tl-connector"></div>
+        <div class="tl-card">
+          <div class="tl-icon">&#x1F4A5;</div>
+          <div class="tl-content">
+            <h3>Pod Burst &rarr; Containerd Back-pressure <span class="badge-fixed">FIXED</span></h3>
+            <p>50+ runner pods scheduled to a fresh node in 60s. Containerd serialized pulls, kubelet CRI backed up, <code>prepare_job</code> silently exited 1, runners OOMed at 512Mi (Node.js stdio buffers held open by slow CRI exec).</p>
+            <div class="fix">-> Pod anti-affinity + runner 512Mi -&gt; 1Gi + DOTNET_GCHeapHardLimit + NODE_OPTIONS=--max-old-space-size + hooks patches</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-row">
+        <div class="tl-node"><div class="tl-dot"></div></div>
+        <div class="tl-connector"></div>
+        <div class="tl-card">
+          <div class="tl-icon">&#x1F9E0;</div>
+          <div class="tl-content">
+            <h3>NUMA Fragmentation on Multi-NUMA GPU Hosts <span class="badge-fixed">FIXED</span></h3>
+            <p>TopologyAffinityError on multi-NUMA GPU instances (p4d / p5 / p6-b200): mixed-tenant GPU packing couldn't satisfy single-NUMA placement, blocking pod scheduling.</p>
+            <div class="fix">-> single-numa-node topology policy + pod scope on GPU pools</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </body>
+</html>

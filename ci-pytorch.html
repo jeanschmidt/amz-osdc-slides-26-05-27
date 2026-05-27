@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PyTorch</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; width: 100%; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #0a0e1a; color: white;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        padding: 40px 60px; position: relative; overflow: hidden;
+      }
+      body::before {
+        content: ''; position: absolute; top: -30%; left: -30%; width: 160%; height: 160%;
+        background: radial-gradient(ellipse at 50% 40%, rgba(238,76,44,0.06) 0%, transparent 55%);
+        pointer-events: none;
+      }
+
+      .top { display: flex; align-items: center; gap: 24px; margin-bottom: 40px; position: relative; }
+
+      .logo img { height: 100px; }
+
+      .title-text h1 {
+        font-size: 3.5rem; font-weight: 800; letter-spacing: -2px;
+        background: linear-gradient(90deg, #ee4c2c, #ff8a65);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      }
+      .title-text p { font-size: 1.15rem; color: rgba(148,163,184,0.6); margin-top: 4px; }
+
+      .stats {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+        max-width: 1200px; width: 100%; margin-bottom: 36px; position: relative;
+      }
+      .stat {
+        background: rgba(238,76,44,0.04); border: 1px solid rgba(238,76,44,0.1);
+        border-radius: 14px; padding: 24px 18px; text-align: center;
+      }
+      .stat-num {
+        font-size: 2.6rem; font-weight: 800; margin-bottom: 6px;
+        background: linear-gradient(135deg, #ee4c2c, #ff8a65);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      }
+      .stat-label { font-size: 0.85rem; color: rgba(148,163,184,0.5); line-height: 1.3; }
+
+      .bottom-stats {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+        max-width: 1200px; width: 100%; position: relative;
+      }
+      .bstat {
+        background: rgba(56,189,248,0.03); border: 1px solid rgba(56,189,248,0.08);
+        border-radius: 12px; padding: 16px 14px; text-align: center;
+      }
+      .bstat-num {
+        font-size: 1.6rem; font-weight: 700; color: #7dd3fc; margin-bottom: 4px;
+      }
+      .bstat-label { font-size: 0.72rem; color: rgba(148,163,184,0.4); }
+
+      .tagline {
+        margin-top: 30px; font-size: 0.85rem; color: rgba(148,163,184,0.3);
+        text-align: center; position: relative;
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="top">
+      <div class="logo">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/9/96/Pytorch_logo.png" alt="PyTorch" />
+      </div>
+      <div class="title-text">
+        <p>The world's most popular deep learning framework</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">100K+</div>
+        <div class="stat-label">GitHub stars</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">~100</div>
+        <div class="stat-label">PRs opened<br/>per day</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">87M</div>
+        <div class="stat-label">pip installs<br/>per month</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">105K+</div>
+        <div class="stat-label">commits<br/>over 10 years</div>
+      </div>
+    </div>
+
+    <div class="bottom-stats">
+      <div class="bstat">
+        <div class="bstat-num">~400K</div>
+        <div class="bstat-label">test cases<br/>per PR</div>
+      </div>
+      <div class="bstat">
+        <div class="bstat-num">~1.5M</div>
+        <div class="bstat-label">CI minutes<br/>per day</div>
+      </div>
+      <div class="bstat">
+        <div class="bstat-num">28K</div>
+        <div class="bstat-label">forks</div>
+      </div>
+      <div class="bstat">
+        <div class="bstat-num">3M</div>
+        <div class="bstat-label">pip installs<br/>per day</div>
+      </div>
+    </div>
+
+    <div class="tagline">
+      ~100 PRs/day means CI runs thousands of GPU test suites every hour — that's why we need this infrastructure.
+    </div>
+
+  </body>
+</html>

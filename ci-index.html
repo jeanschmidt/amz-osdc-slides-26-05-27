@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PyTorch CI Infrastructure</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #000; height: 100vh; overflow: hidden;
+      }
+      .carousel { position: relative; width: 100%; height: 100vh; }
+      .slide {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        opacity: 0; transition: opacity 0.5s ease-in-out;
+        display: flex; justify-content: center; align-items: center;
+      }
+      .slide.active { opacity: 1; z-index: 1; }
+      .slide iframe { width: 100%; height: 100%; border: none; }
+
+      /* Title */
+      .title-slide {
+        background: linear-gradient(135deg, #0a0e1a 0%, #111827 40%, #0f172a 100%);
+        flex-direction: column; justify-content: center; align-items: center;
+        color: white; text-align: center; padding: 60px;
+        position: relative; overflow: hidden;
+      }
+      .title-slide::before {
+        content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+        background: radial-gradient(ellipse at 50% 70%, rgba(56,189,248,0.06) 0%, transparent 55%);
+        pointer-events: none;
+      }
+      .title-slide h1 {
+        font-size: 4rem; font-weight: 700; margin-bottom: 20px; letter-spacing: -2px;
+        background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        position: relative;
+      }
+      .title-slide .subtitle { font-size: 1.8rem; color: rgba(148,163,184,0.8); margin-bottom: 40px; position: relative; }
+      .title-slide .presenter { font-size: 1.4rem; color: rgba(148,163,184,0.4); position: relative; }
+
+      /* Problem */
+      .problem-slide {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        flex-direction: column; padding: 60px 80px; color: white;
+      }
+      .problem-slide h1 {
+        font-size: 3rem; font-weight: 700; margin-bottom: 40px; text-align: center;
+        color: #38bdf8;
+      }
+      .problems-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; max-width: 1200px; width: 100%; }
+      .problem-card {
+        background: rgba(56,189,248,0.04); border: 1px solid rgba(56,189,248,0.12);
+        border-radius: 16px; padding: 30px; display: flex; flex-direction: column; gap: 12px;
+        border-left: 3px solid rgba(56,189,248,0.35);
+      }
+      .problem-card .icon { font-size: 2.5rem; }
+      .problem-card h3 { font-size: 1.3rem; color: #7dd3fc; }
+      .problem-card p { font-size: 1rem; color: rgba(148,163,184,0.65); line-height: 1.5; }
+
+      /* Multi-vendor */
+      .vendor-slide {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        flex-direction: column; padding: 50px 80px; color: white;
+        justify-content: center; align-items: center;
+      }
+      .vendor-slide h1 { font-size: 3rem; font-weight: 700; margin-bottom: 15px; color: #38bdf8; }
+      .vendor-slide .sub { font-size: 1.1rem; color: rgba(148,163,184,0.5); margin-bottom: 35px; }
+      .vendor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 1100px; width: 100%; }
+      .vendor-card {
+        background: rgba(56,189,248,0.03); border: 1px solid rgba(56,189,248,0.1);
+        border-radius: 14px; padding: 24px; text-align: center;
+        transition: border-color 0.3s;
+      }
+      .vendor-card:hover { border-color: rgba(56,189,248,0.3); }
+      .vendor-card .v-icon { font-size: 2.2rem; margin-bottom: 8px; }
+      .vendor-card h3 { font-size: 1.1rem; margin-bottom: 6px; color: #e2e8f0; }
+      .vendor-card p { font-size: 0.85rem; color: rgba(148,163,184,0.5); line-height: 1.4; }
+      .vendor-card.highlight { border-color: #76b900; background: rgba(118,185,0,0.06); }
+
+      /* CTA */
+      .cta-slide {
+        background: linear-gradient(135deg, #111827 0%, #0f172a 100%);
+        flex-direction: column; justify-content: center; align-items: center;
+        color: white; text-align: center; padding: 60px;
+        position: relative;
+      }
+      .cta-slide::before {
+        content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 40%;
+        background: linear-gradient(to top, rgba(56,189,248,0.04), transparent);
+        pointer-events: none;
+      }
+      .cta-slide h1 {
+        font-size: 3.5rem; font-weight: 700; margin-bottom: 40px;
+        background: linear-gradient(90deg, #38bdf8, #818cf8);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        position: relative;
+      }
+      .cta-slide ul { list-style: none; font-size: 1.6rem; line-height: 2; text-align: left; position: relative; }
+      .cta-slide li { padding-left: 1.5em; position: relative; color: rgba(226,232,240,0.8); }
+      .cta-slide li::before { content: ">"; position: absolute; left: 0; color: #38bdf8; font-weight: bold; }
+      .cta-slide a { color: #7dd3fc; text-decoration: none; font-weight: 600; }
+      .cta-slide a:hover { color: #38bdf8; }
+
+      /* Nav */
+      .nav-controls {
+        position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+        z-index: 1000; display: flex; gap: 15px; align-items: center;
+      }
+      .nav-btn {
+        background: rgba(56,189,248,0.1); border: 2px solid rgba(56,189,248,0.2);
+        color: #7dd3fc; padding: 12px 20px; border-radius: 25px; cursor: pointer;
+        transition: all 0.3s; font-size: 16px; backdrop-filter: blur(10px);
+      }
+      .nav-btn:hover { background: rgba(56,189,248,0.2); }
+      .slide-indicators { display: flex; gap: 8px; }
+      .indicator {
+        width: 10px; height: 10px; border-radius: 50%;
+        background: rgba(56,189,248,0.2); cursor: pointer; transition: all 0.3s;
+      }
+      .indicator.active { background: #38bdf8; transform: scale(1.3); }
+      .slide-counter {
+        position: fixed; top: 20px; right: 30px; z-index: 1000;
+        color: rgba(148,163,184,0.4); font-size: 14px; font-family: "SF Mono", monospace;
+        backdrop-filter: blur(10px); background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="carousel">
+
+      <!-- 1: Title -->
+      <div class="slide active title-slide">
+        <h1>PyTorch CI on Kubernetes</h1>
+        <div class="subtitle">Scaling GitHub Actions to 7,000+ concurrent runners</div>
+        <div class="presenter">Jean Schmidt</div>
+      </div>
+
+      <!-- 2: PyTorch at scale -->
+      <div class="slide">
+        <iframe src="./ci-pytorch.html" title="PyTorch"></iframe>
+      </div>
+
+      <!-- 3: CI Scale wow -->
+      <div class="slide">
+        <iframe src="./ci-scale.html" title="Scale"></iframe>
+      </div>
+
+      <!-- 4: Old system -->
+      <div class="slide">
+        <iframe src="./ci-old-system.html" title="Old System"></iframe>
+      </div>
+
+      <!-- 5: Problem -->
+      <div class="slide problem-slide">
+        <h1>Why migrate CI to Kubernetes?</h1>
+        <div class="problems-grid">
+          <div class="problem-card">
+            <div class="icon">&#x1F30D;</div>
+            <h3>Multi-Vendor GPUs</h3>
+            <p>NVIDIA, AMD, Google TPU, Intel XPU — each vendor wants to donate CI runners. No standard way to integrate.</p>
+          </div>
+          <div class="problem-card">
+            <div class="icon">&#x1F527;</div>
+            <h3>Maintenance Burden</h3>
+            <p>Custom autoscaler running on AWS Lambda — thousands of lines of glue code bridging GitHub webhooks, EC2 ASGs, and AMIs. Every OS patch = full image rebuild + rollout.</p>
+          </div>
+          <div class="problem-card">
+            <div class="icon">&#x1F525;</div>
+            <h3>Warm Caches</h3>
+            <p>Cold EC2 runners re-download 28GB CUDA images and re-clone PyTorch on every job. Node-level Harbor + git + pypi caches cut startup from minutes to seconds.</p>
+          </div>
+          <div class="problem-card">
+            <div class="icon">&#x1F6E1;&#xFE0F;</div>
+            <h3>Stronger Isolation</h3>
+            <p>Namespaces, NetworkPolicy, and DaemonSet-level egress controls (cache-enforcer) give per-job network + resource boundaries. Raw EC2 ASGs offered none of this.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4: Architecture -->
+      <div class="slide">
+        <iframe src="./ci-architecture.html" title="Architecture"></iframe>
+      </div>
+
+      <!-- 5: Compute Fleet -->
+      <div class="slide">
+        <iframe src="./ci-gpu-fleet.html" title="Compute Fleet"></iframe>
+      </div>
+
+      <!-- 6: Challenges -->
+      <div class="slide">
+        <iframe src="./ci-challenges.html" title="Challenges"></iframe>
+      </div>
+
+      <!-- 7: Results -->
+      <div class="slide">
+        <iframe src="./ci-results.html" title="Results"></iframe>
+      </div>
+
+      <!-- 8: Multi-vendor -->
+      <div class="slide vendor-slide">
+        <h1>Multi-Vendor GPU Ecosystem</h1>
+        <div class="sub">Partners operate their own runners — same GitHub Actions workflow labels</div>
+        <div class="vendor-grid">
+          <div class="vendor-card highlight">
+            <div class="v-icon">&#x1F7E2;</div>
+            <h3>NVIDIA (OSDC)</h3>
+            <p>H100, B200, A100, A10G, T4, L4<br/>Managed on EKS via Karpenter<br/>Reserved + on-demand capacity</p>
+          </div>
+          <div class="vendor-card">
+            <div class="v-icon">&#x1F534;</div>
+            <h3>AMD</h3>
+            <p>ROCm runners (MI-series)<br/>linux.rocm.gpu.* labels<br/>Operated by AMD</p>
+          </div>
+          <div class="vendor-card">
+            <div class="v-icon">&#x1F535;</div>
+            <h3>Google</h3>
+            <p>TPU v7x runners<br/>linux.google.tpuv7x.* labels<br/>Operated by Google</p>
+          </div>
+          <div class="vendor-card">
+            <div class="v-icon">&#x1F7E1;</div>
+            <h3>Intel</h3>
+            <p>XPU runners (IDC)<br/>linux.idc.xpu labels<br/>Operated by Intel</p>
+          </div>
+          <div class="vendor-card">
+            <div class="v-icon">&#x26AA;</div>
+            <h3>IBM</h3>
+            <p>s390x mainframe<br/>linux.s390x labels<br/>Operated by IBM</p>
+          </div>
+          <div class="vendor-card">
+            <div class="v-icon">&#x1F7E3;</div>
+            <h3>Your Cloud?</h3>
+            <p>Bring your own capacity<br/>Standard runner integration<br/>Same workflow, any backend</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8: CTA -->
+      <div class="slide cta-slide">
+        <h1>Open Source CI at Scale</h1>
+        <ul>
+          <li>All infrastructure as code: <a href="https://github.com/pytorch/ci-infra">github.com/pytorch/ci-infra</a></li>
+          <li>Partner runner guide: contribute GPU capacity to PyTorch CI</li>
+          <li>Karpenter + ARC = elastic K8s-native CI</li>
+          <li>Multi-cloud ready — bring your own cluster</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="slide-counter" id="slideCounter">1 / 8</div>
+    <div class="nav-controls">
+      <button class="nav-btn" onclick="prevSlide()">&#8592;</button>
+      <div class="slide-indicators" id="indicators"></div>
+      <button class="nav-btn" onclick="nextSlide()">&#8594;</button>
+    </div>
+
+    <script>
+      let currentSlide = 0;
+      const slides = document.querySelectorAll('.slide');
+      const totalSlides = slides.length;
+      const counter = document.getElementById('slideCounter');
+      const indicatorContainer = document.getElementById('indicators');
+      for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'indicator' + (i === 0 ? ' active' : '');
+        dot.onclick = () => goToSlide(i);
+        indicatorContainer.appendChild(dot);
+      }
+      function showSlide(n, updateHash = true) {
+        if (n !== undefined) currentSlide = n;
+        if (currentSlide >= totalSlides) currentSlide = 0;
+        if (currentSlide < 0) currentSlide = totalSlides - 1;
+        slides.forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.indicator').forEach(i => i.classList.remove('active'));
+        slides[currentSlide].classList.add('active');
+        document.querySelectorAll('.indicator')[currentSlide].classList.add('active');
+        counter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        if (updateHash) window.history.replaceState(null, null, `#${currentSlide + 1}`);
+      }
+      function nextSlide() { currentSlide++; showSlide(); }
+      function prevSlide() { currentSlide--; showSlide(); }
+      function goToSlide(n) { showSlide(n); }
+      document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+        else if (e.key === 'ArrowLeft') { prevSlide(); }
+        else if (e.key === 'f' || e.key === 'F') {
+          document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+        }
+        const num = parseInt(e.key);
+        if (num >= 1 && num <= totalSlides) goToSlide(num - 1);
+      });
+      function handleHashChange() {
+        const n = parseInt(window.location.hash.slice(1));
+        if (n >= 1 && n <= totalSlides) showSlide(n - 1, false);
+      }
+      window.addEventListener('hashchange', handleHashChange);
+      if (!window.location.hash) window.location.hash = '#1';
+      handleHashChange();
+    </script>
+  </body>
+</html>

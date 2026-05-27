@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CI Architecture</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; width: 100%; overflow: hidden; background: #0f172a; }
+
+      .canvas {
+        width: 1920px; height: 1080px; position: absolute; top: 0; left: 0;
+        transform-origin: top left;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #e8ddd4;
+      }
+
+      .bx {
+        position: absolute; border: 2px solid; border-radius: 10px;
+        text-align: center; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 4px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+      }
+      .bx-l { font-size: 1rem; font-weight: 700; line-height: 1.15; }
+      .bx-s { font-size: 0.7rem; font-weight: 400; color: #a89080; line-height: 1.25; }
+      .bx-xs { font-size: 0.62rem; font-weight: 400; color: #8a9bb0; line-height: 1.2; margin-top: 2px; }
+
+      .dark   { background: #1e1610; border-color: #5a4a3a; }
+      .gha    { background: #1a1410; border-color: #38bdf8; }
+      .arc    { background: #18141f; border-color: #818cf8; }
+      .karp   { background: #181a24; border-color: #a78bfa; }
+      .aws    { background: #2a1e0a; border-color: #FF9900; }
+      .green  { background: #14201a; border-color: #7cb342; }
+      .gpu-r  { background: #251010; border-color: #ef5350; }
+      .teal   { background: #10201e; border-color: #4db6ac; }
+      .amber  { background: #20180a; border-color: #FFB347; }
+      .ember  { background: #14111d; border-color: #6366f1; }
+
+      .grp {
+        position: absolute; border: 2px dashed #38bdf8; border-radius: 14px;
+        background: rgba(56,189,248,0.02);
+      }
+      .grp-l {
+        position: absolute; top: -13px; left: 22px; background: #0f172a;
+        padding: 0 12px; font-size: 0.95rem; font-weight: 700;
+        color: #38bdf8; text-transform: uppercase; letter-spacing: 0.5px;
+      }
+      .grp-r {
+        position: absolute; border: 1.5px dashed; border-radius: 12px;
+      }
+      .grp-r-l {
+        position: absolute; top: -11px; left: 16px;
+        padding: 0 10px; font-size: 0.7rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.6px;
+      }
+
+      svg.arrows {
+        position: absolute; top: 0; left: 0; width: 1920px; height: 1080px;
+        pointer-events: none;
+      }
+      svg.arrows line { stroke: #475569; stroke-width: 2.5; fill: none; stroke-linecap: round; }
+      svg.arrows .dash { stroke-dasharray: 7,5; }
+
+      .slide-title {
+        font-size: 2.2rem; font-weight: 700; letter-spacing: -1px;
+        background: linear-gradient(90deg, #38bdf8, #818cf8);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      }
+
+      .pod-col {
+        flex: 1; min-width: 0;
+        background: rgba(99,102,241,0.08);
+        border: 1px solid rgba(99,102,241,0.3);
+        border-radius: 9px; padding: 9px 13px;
+      }
+      .pod-col .lbl {
+        font-size: 0.7rem; font-weight: 700; color: #c7d2fe;
+        text-transform: uppercase; letter-spacing: 0.5px;
+      }
+      .pod-col .nm { font-size: 0.78rem; color: #e2e8f0; margin-top: 3px; font-weight: 600; }
+      .pod-col .ds { font-size: 0.65rem; color: #94a3b8; margin-top: 2px; line-height: 1.3; }
+
+      .pod-meta-col h4 {
+        font-size: 0.68rem; font-weight: 700; color: #a5b4fc;
+        text-transform: uppercase; letter-spacing: 0.6px;
+      }
+      .pod-meta-col div { font-size: 0.7rem; color: #cbd5e1; margin-top: 3px; line-height: 1.35; }
+    </style>
+  </head>
+  <body>
+    <div class="canvas" id="canvas">
+
+      <div style="position:absolute; top:14px; left:0; width:1920px; text-align:center;">
+        <div class="slide-title">CI Architecture</div>
+        <div style="font-size:0.9rem; color:#475569; margin-top:3px;">
+          GitHub Actions &rarr; ARC &rarr; Karpenter &rarr; IPv6-only EKS &middot; multi-region active/active &middot; per-cluster pull-through caches
+        </div>
+      </div>
+
+      <svg class="arrows" viewBox="0 0 1920 1080">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <polygon points="0,0 10,5 0,10" fill="#475569"/>
+          </marker>
+        </defs>
+        <!-- GitHub -> ARC -->
+        <line x1="285" y1="155" x2="345" y2="155" marker-end="url(#ah)"/>
+        <!-- ARC -> Karpenter -->
+        <line x1="605" y1="155" x2="665" y2="155" marker-end="url(#ah)"/>
+        <!-- Karpenter -> EC2 -->
+        <line x1="925" y1="155" x2="985" y2="155" marker-end="url(#ah)"/>
+        <!-- EC2 -> Cluster -->
+        <line x1="1230" y1="215" x2="1230" y2="278" marker-end="url(#ah)"/>
+        <!-- Runner pod scheduled onto compute pool (dashed) -->
+        <line x1="630" y1="565" x2="630" y2="595" marker-end="url(#ah)" class="dash"/>
+      </svg>
+
+      <!-- Row 1: Control plane pipeline -->
+      <div class="bx gha" style="left:80px; top:100px; width:205px; height:110px;">
+        <svg width="38" height="38" viewBox="0 0 98 96" fill="#e8ddd4"><path fill-rule="evenodd" clip-rule="evenodd" d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362l-.08-9.127c-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.24-22.243-5.474-22.243-24.282 0-5.214 1.86-9.453 4.853-12.796-.485-1.222-2.103-6.108.485-12.632 0 0 3.965-1.303 12.957 4.89a44.4 44.4 0 0123.702 0c8.992-6.193 12.957-4.89 12.957-4.89 2.588 6.524.97 11.41.485 12.632 3.074 3.343 4.853 7.582 4.853 12.796 0 18.93-11.404 23.082-22.324 24.385 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364C83.714 89.389 97.707 70.973 97.707 49.217 97.707 22 75.788 0 48.854 0z"/></svg>
+        <div class="bx-l">GitHub Actions</div>
+        <div class="bx-s">workflow webhooks<br/>runner scale-set protocol</div>
+      </div>
+
+      <div class="bx arc" style="left:345px; top:100px; width:260px; height:110px;">
+        <div class="bx-l">ARC Controller</div>
+        <div class="bx-s">Actions Runner Controller (fork)<br/>per-scale-set listeners<br/>ephemeral runner pods</div>
+      </div>
+
+      <div class="bx karp" style="left:665px; top:100px; width:260px; height:110px;">
+        <div class="bx-l">Karpenter</div>
+        <div class="bx-s">just-in-time node provisioning<br/>weighted fleets &middot; spot + OD<br/>node-compactor consolidation</div>
+      </div>
+
+      <div class="bx aws" style="left:985px; top:100px; width:490px; height:110px; flex-direction:row; gap:8px; padding:8px 14px;">
+        <div style="text-align:center; flex:1;">
+          <div class="bx-l" style="font-size:0.95rem; color:#FFB347;">EC2 On-Demand / Spot</div>
+          <div class="bx-s">CPU + most GPU SKUs<br/>Karpenter-managed</div>
+        </div>
+        <div style="width:1px; background:#5a4a3a; align-self:stretch;"></div>
+        <div style="text-align:center; flex:1;">
+          <div class="bx-l" style="font-size:0.95rem; color:#FFB347;">Capacity Blocks</div>
+          <div class="bx-s">H100 &middot; B200<br/>reserved GPU windows</div>
+        </div>
+      </div>
+
+      <!-- Side info: regions -->
+      <div class="bx dark" style="left:1495px; top:100px; width:345px; height:110px; align-items:flex-start; padding:12px 18px; text-align:left;">
+        <div class="bx-l" style="color:#7dd3fc;">Multi-region active/active</div>
+        <div class="bx-s" style="text-align:left;">
+          us-east-2 (primary) + us-west-1 (HA)<br/>
+          same runner labels in both clusters<br/>
+          GitHub routes to available capacity
+        </div>
+      </div>
+
+      <!-- EKS Cluster boundary -->
+      <div class="grp" style="left:55px; top:280px; width:1810px; height:540px;">
+        <div class="grp-l">EKS Cluster &mdash; IPv6-only pod network &mdash; one per region</div>
+      </div>
+
+      <!-- Compute pools subsection -->
+      <div class="grp-r" style="left:80px; top:320px; width:1090px; height:230px; border-color:#7cb342; background:rgba(124,179,66,0.04);">
+        <div class="grp-r-l" style="color:#a0e040; background:#10180a;">Compute Pools &mdash; Karpenter NodePools</div>
+
+        <div class="bx green" style="left:18px; top:30px; width:248px; height:140px;">
+          <div class="bx-l">CPU Pools</div>
+          <div class="bx-s">Intel c7i &middot; AVX-512 + AMX<br/>AMD r7a &middot; Zen4 high-mem<br/>ARM Graviton (c7g/c8g)</div>
+          <div class="bx-xs">fleet-based &middot; weighted sizes</div>
+        </div>
+
+        <div class="bx green" style="left:280px; top:30px; width:248px; height:140px;">
+          <div class="bx-l">GPU On-Demand</div>
+          <div class="bx-s">T4 &middot; A10G &middot; L4<br/>A100 (p4d, single-NUMA)</div>
+          <div class="bx-xs">scales to zero between jobs</div>
+        </div>
+
+        <div class="bx gpu-r" style="left:542px; top:30px; width:248px; height:140px;">
+          <div class="bx-l" style="color:#ff8a80;">GPU Reserved</div>
+          <div class="bx-s">H100 (p5.48xlarge)<br/>B200 (p6-b200.48xlarge)</div>
+          <div class="bx-xs">AWS Capacity Blocks &middot; single-NUMA<br/>concurrency capped to reservation</div>
+        </div>
+
+        <div class="bx green" style="left:804px; top:30px; width:268px; height:140px;">
+          <div class="bx-l">BuildKit</div>
+          <div class="bx-s">dual-arch (arm64 + amd64)<br/>HAProxy LB &middot; NVMe RAID0<br/>NUMA-pinned &middot; 2 pods/node</div>
+          <div class="bx-xs">isolated buildkit namespace</div>
+        </div>
+      </div>
+
+      <!-- Caches & base services -->
+      <div class="grp-r" style="left:1190px; top:320px; width:650px; height:485px; border-color:#4db6ac; background:rgba(77,182,172,0.04);">
+        <div class="grp-r-l" style="color:#4db6ac; background:#08201a;">Shared Caches &amp; Base Services &mdash; always-on</div>
+
+        <div class="bx teal" style="left:18px; top:30px; width:300px; height:96px;">
+          <div class="bx-l">Harbor Registry</div>
+          <div class="bx-s">S3-backed pull-through<br/>NodePort :30002 &middot; all image pulls</div>
+        </div>
+
+        <div class="bx teal" style="left:330px; top:30px; width:300px; height:96px;">
+          <div class="bx-l">Two-tier Git Cache</div>
+          <div class="bx-s">central StatefulSet (EBS, dual-slot)<br/>+ rsync DaemonSet &rarr; /opt/git-cache</div>
+        </div>
+
+        <div class="bx teal" style="left:18px; top:142px; width:300px; height:96px;">
+          <div class="bx-l">PyPI Cache</div>
+          <div class="bx-s">per-CUDA nginx fanout<br/>EFS wheelhouse &middot; S3-fed pipeline</div>
+        </div>
+
+        <div class="bx teal" style="left:330px; top:142px; width:300px; height:96px;">
+          <div class="bx-l">NodeLocal DNS</div>
+          <div class="bx-s">per-node CoreDNS DaemonSet<br/>iptables NOTRACK interception</div>
+        </div>
+
+        <div class="bx teal" style="left:18px; top:254px; width:612px; height:90px;">
+          <div class="bx-l" style="color:#ff7a59;">Cache-Enforcer (DaemonSet)</div>
+          <div class="bx-s">iptables xt_string blocks direct docker.io / ghcr.io / nvcr.io / pypi.org<br/>forces every runner pull through Harbor + pypi-cache</div>
+        </div>
+
+        <div class="bx amber" style="left:18px; top:360px; width:612px; height:110px;">
+          <div class="bx-l">Observability &mdash; 3&times; Grafana Alloy</div>
+          <div class="bx-s">
+            metrics: Deployment &rarr; Grafana Cloud Mimir<br/>
+            pod + journal logs: DaemonSet &rarr; Grafana Cloud Loki<br/>
+            kubernetes events: Deployment &rarr; Grafana Cloud Loki
+          </div>
+        </div>
+      </div>
+
+      <!-- Runner Pod anatomy (inside cluster) -->
+      <div class="bx ember" style="left:80px; top:600px; width:1090px; height:205px; align-items:stretch; justify-content:flex-start; padding:14px 22px; gap:9px;">
+        <div style="display:flex; align-items:center; gap:14px; width:100%;">
+          <svg width="34" height="34" viewBox="0 0 80 80">
+            <rect x="6" y="6" width="68" height="68" rx="12" fill="#6366f1" opacity="0.18"/>
+            <path d="M24 28h32M24 40h32M24 52h20" stroke="#a5b4fc" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="58" cy="52" r="6" fill="#a5b4fc" opacity="0.6"/>
+          </svg>
+          <div class="bx-l" style="font-size:1.15rem; color:#a5b4fc;">Runner Pod Anatomy</div>
+          <div class="bx-xs" style="color:#94a3b8; margin-left:auto; margin-top:0;">scheduled onto a Karpenter-provisioned node in the pools above &uarr;</div>
+        </div>
+
+        <div style="display:flex; gap:12px; width:100%;">
+          <div class="pod-col" style="flex:0.85;">
+            <div class="lbl">Init container</div>
+            <div class="nm">wait-for-hooks</div>
+            <div class="ds">loads patched runner-container-hooks from node DS into emptyDir</div>
+          </div>
+          <div class="pod-col" style="flex:1.05;">
+            <div class="lbl">Runner (orchestrator)</div>
+            <div class="nm">actions/runner &middot; 750m / 1Gi</div>
+            <div class="ds">talks to GitHub via listener token, launches the job pod via container-hooks</div>
+          </div>
+          <div class="pod-col" style="flex:1.3;">
+            <div class="lbl">Job pod (workflow)</div>
+            <div class="nm">vcpu / memory / disk from runner def</div>
+            <div class="ds">runs the workflow's <code>container:</code> image &middot; <code>nvidia.com/gpu: N</code> on GPU jobs</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:18px; width:100%; padding-top:2px;">
+          <div class="pod-meta-col" style="flex:1;">
+            <h4>Mounts</h4>
+            <div>&middot; /opt/git-cache (RO, from node rsync DS)</div>
+            <div>&middot; NVMe ephemeral (instance store RAID0)</div>
+            <div>&middot; hooks ConfigMap &middot; containerMode: kubernetes-novolume</div>
+          </div>
+          <div class="pod-meta-col" style="flex:1;">
+            <h4>Env / Routing</h4>
+            <div>&middot; <code>PIP_INDEX_URL</code> &rarr; pypi-cache.svc</div>
+            <div>&middot; <code>CHECKOUT_GIT_CACHE_DIR</code> &rarr; /opt/git-cache</div>
+            <div>&middot; container pulls via <code>harbor:30002</code> (NodePort)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footnote: IPv6 specifics -->
+      <div style="position:absolute; left:80px; top:835px; font-size:0.78rem; color:#94a3b8; line-height:1.5;">
+        <span style="color:#38bdf8; font-weight:700;">IPv6-only pod network:</span>
+        /80 IPv6 prefix per node via VPC CNI prefix delegation &middot; service CIDR auto-assigned in ULA <code>fd00:ec2::/108</code> &middot;
+        IPv4 egress via SNAT for github.com / ghcr.io / nvcr.io / S3<br/>
+        <span style="color:#38bdf8; font-weight:700;">Each cluster:</span>
+        single parameterized Terraform root + <code>clusters.yaml</code> &rarr; one base + opt-in modules &middot;
+        IRSA for AWS access from Harbor, Karpenter, ARC, pypi-cache &middot; KMS envelope encryption for secrets at rest
+      </div>
+
+    </div>
+
+    <script>
+      function scaleCanvas() {
+        const c = document.getElementById('canvas');
+        const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        c.style.transform = `scale(${s})`;
+        c.style.left = ((window.innerWidth - 1920 * s) / 2) + 'px';
+        c.style.top = ((window.innerHeight - 1080 * s) / 2) + 'px';
+      }
+      scaleCanvas();
+      window.addEventListener('resize', scaleCanvas);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CI Scale</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; width: 100%; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: linear-gradient(180deg, #0a0e1a 0%, #0f172a 100%); color: white;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        padding: 50px;
+      }
+      h1 {
+        font-size: 2.6rem; font-weight: 700; margin-bottom: 40px; text-align: center; letter-spacing: -1px;
+        background: linear-gradient(90deg, #38bdf8, #818cf8);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      }
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; max-width: 1300px; width: 100%; margin-bottom: 50px; }
+      .stat {
+        background: rgba(56,189,248,0.04); border: 1px solid rgba(56,189,248,0.1);
+        border-radius: 16px; padding: 30px 20px; text-align: center;
+        position: relative; overflow: hidden;
+      }
+      .stat::before {
+        content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+        background: linear-gradient(90deg, #38bdf8, #818cf8);
+      }
+      .stat-num {
+        font-size: 3.2rem; font-weight: 800; margin-bottom: 8px;
+        background: linear-gradient(135deg, #38bdf8, #818cf8);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      }
+      .stat-label { font-size: 0.95rem; color: rgba(148,163,184,0.5); line-height: 1.4; }
+
+      .chart-container { max-width: 1100px; width: 100%; }
+      .chart-title { font-size: 1.1rem; color: rgba(148,163,184,0.4); margin-bottom: 16px; text-align: center; }
+      .chart {
+        display: flex; align-items: flex-end; gap: 3px; height: 180px;
+        padding: 0 10px;
+      }
+      .bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+      .bar {
+        width: 100%; border-radius: 4px 4px 0 0;
+        background: linear-gradient(180deg, #38bdf8, #1e6091);
+        transition: height 0.5s ease;
+        min-height: 2px;
+      }
+      .bar-label { font-size: 0.55rem; color: rgba(148,163,184,0.3); }
+      .chart-axis {
+        display: flex; justify-content: space-between; padding: 8px 10px 0;
+        font-size: 0.65rem; color: rgba(148,163,184,0.25);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>PyTorch CI: Scale</h1>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">7,367</div>
+        <div class="stat-label">concurrent runners<br/>at weekday peak</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">2,100+</div>
+        <div class="stat-label">Kubernetes nodes<br/>at peak</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">8,500</div>
+        <div class="stat-label">CI jobs per hour<br/>peak throughput</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">~3,000</div>
+        <div class="stat-label">node lifecycle events<br/>per weekday</div>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <div class="chart-title">Estimated node count by time of day (weekday)</div>
+      <div class="chart" id="chart"></div>
+      <div class="chart-axis">
+        <span>12 AM</span><span>4 AM</span><span>8 AM</span><span>12 PM</span><span>4 PM</span><span>8 PM</span>
+      </div>
+    </div>
+
+    <script>
+      const hourlyNodes = [
+        350,300,280,260,250,270,350,550,900,1400,1900,2100,
+        2050,1950,1850,1700,1500,1300,1050,850,700,550,450,380
+      ];
+      const max = Math.max(...hourlyNodes);
+      const chart = document.getElementById('chart');
+      hourlyNodes.forEach((n, i) => {
+        const g = document.createElement('div');
+        g.className = 'bar-group';
+        const b = document.createElement('div');
+        b.className = 'bar';
+        b.style.height = (n / max * 160) + 'px';
+        if (n === max) b.style.background = 'linear-gradient(180deg, #818cf8, #38bdf8)';
+        g.appendChild(b);
+        const l = document.createElement('div');
+        l.className = 'bar-label';
+        if (i % 4 === 0 || n === max) l.textContent = n.toLocaleString();
+        g.appendChild(l);
+        chart.appendChild(g);
+      });
+    </script>
+  </body>
+</html>

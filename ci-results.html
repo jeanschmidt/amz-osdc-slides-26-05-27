@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Migration Results</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; width: 100%; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #0a1410;
+        padding: 36px 50px;
+        display: flex; flex-direction: column; align-items: center;
+        color: white; overflow: hidden;
+        position: relative;
+      }
+      body::before {
+        content: ''; position: absolute; top: -30%; left: -10%; width: 120%; height: 80%;
+        background: radial-gradient(ellipse at 50% 30%, rgba(124,179,66,0.08) 0%, transparent 55%);
+        pointer-events: none;
+      }
+
+      .header { text-align: center; margin-bottom: 22px; position: relative; }
+      .header h1 {
+        font-size: 2.6rem; font-weight: 700; letter-spacing: -1px;
+        background: linear-gradient(90deg, #7cb342, #4dd0e1);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      }
+      .header p { font-size: 0.9rem; color: rgba(148,163,184,0.5); margin-top: 6px; }
+
+      .hero {
+        display: flex; gap: 24px; margin-bottom: 28px; position: relative;
+        max-width: 1400px; width: 100%; justify-content: center;
+      }
+      .hero-card {
+        flex: 1; max-width: 360px;
+        background: linear-gradient(135deg, rgba(124,179,66,0.10), rgba(77,182,172,0.06));
+        border: 1.5px solid rgba(124,179,66,0.4);
+        border-radius: 18px; padding: 22px 28px;
+        position: relative; overflow: hidden;
+      }
+      .hero-card::before {
+        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        background: linear-gradient(90deg, #7cb342, #4dd0e1);
+      }
+      .hero-card .label {
+        font-size: 0.75rem; font-weight: 700; color: #a0e040;
+        text-transform: uppercase; letter-spacing: 1.2px;
+      }
+      .hero-card .delta {
+        font-size: 4rem; font-weight: 800; line-height: 1;
+        background: linear-gradient(135deg, #a0e040, #4dd0e1);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        margin: 8px 0;
+      }
+      .hero-card .ba {
+        font-size: 0.95rem; color: rgba(226,232,240,0.85);
+        font-family: "SF Mono", Menlo, monospace;
+      }
+      .hero-card .ba .from { color: rgba(239,154,154,0.7); text-decoration: line-through; }
+      .hero-card .ba .arrow { color: #94a3b8; margin: 0 8px; }
+      .hero-card .ba .to { color: #a0e040; font-weight: 700; }
+      .hero-card .sub {
+        font-size: 0.72rem; color: rgba(148,163,184,0.55); margin-top: 6px;
+      }
+
+      .grid {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+        max-width: 1400px; width: 100%; position: relative;
+        margin-bottom: 22px;
+      }
+      .stat {
+        background: rgba(124,179,66,0.04);
+        border: 1px solid rgba(124,179,66,0.18);
+        border-left: 3px solid #7cb342;
+        border-radius: 12px; padding: 16px 20px;
+        display: flex; flex-direction: column; gap: 6px;
+      }
+      .stat .name {
+        font-size: 0.78rem; font-weight: 700; color: #cbd5e1;
+      }
+      .stat .row {
+        display: flex; align-items: baseline; gap: 12px;
+        font-family: "SF Mono", Menlo, monospace; font-size: 0.95rem;
+      }
+      .stat .from { color: rgba(239,154,154,0.7); text-decoration: line-through; }
+      .stat .arrow { color: #64748b; }
+      .stat .to { color: #a0e040; font-weight: 700; font-size: 1.1rem; }
+      .stat .delta-pill {
+        margin-left: auto;
+        background: rgba(124,179,66,0.18); color: #a0e040;
+        padding: 3px 10px; border-radius: 12px;
+        font-size: 0.8rem; font-weight: 700;
+      }
+
+      .parity-row {
+        max-width: 1400px; width: 100%; position: relative;
+        display: flex; gap: 16px;
+      }
+      .parity {
+        flex: 1;
+        background: rgba(77,182,172,0.05);
+        border: 1px solid rgba(77,182,172,0.25);
+        border-radius: 12px; padding: 16px 22px;
+        display: flex; align-items: center; gap: 18px;
+      }
+      .parity .icon {
+        flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%;
+        background: rgba(77,182,172,0.15);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.4rem;
+      }
+      .parity .body { flex: 1; }
+      .parity .body h3 {
+        font-size: 0.95rem; color: #4dd0e1; font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .parity .body p {
+        font-size: 0.76rem; color: rgba(148,163,184,0.65); line-height: 1.5;
+      }
+      .parity .body code {
+        font-family: "SF Mono", Menlo, monospace;
+        background: rgba(0,0,0,0.3); padding: 1px 5px; border-radius: 3px;
+        color: #e0f2f1;
+      }
+
+      .footnote {
+        position: absolute; bottom: 20px; left: 0; width: 100%;
+        text-align: center; font-size: 0.7rem; color: rgba(148,163,184,0.35);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>Migration Results</h1>
+      <p>Shadow-mode A/B: EC2 vs OSDC running the same jobs in parallel &mdash; queue time, end-to-end duration, reliability</p>
+    </div>
+
+    <!-- Hero: the two most dramatic numbers -->
+    <div class="hero">
+      <div class="hero-card">
+        <div class="label">Test queue time &middot; p50</div>
+        <div class="delta">&minus;46%</div>
+        <div class="ba">
+          <span class="from">175s</span><span class="arrow">&rarr;</span><span class="to">95s</span>
+        </div>
+        <div class="sub">jobs start faster, more often</div>
+      </div>
+      <div class="hero-card">
+        <div class="label">Build queue time &middot; p90</div>
+        <div class="delta">&minus;40%</div>
+        <div class="ba">
+          <span class="from">636s</span><span class="arrow">&rarr;</span><span class="to">379s</span>
+        </div>
+        <div class="sub">tail latency collapses &mdash; fewer slow outliers</div>
+      </div>
+    </div>
+
+    <!-- Grid: supporting numbers -->
+    <div class="grid">
+      <div class="stat">
+        <div class="name">Build queue time &middot; p50</div>
+        <div class="row">
+          <span class="from">154s</span>
+          <span class="arrow">&rarr;</span>
+          <span class="to">100s</span>
+          <span class="delta-pill">&minus;35%</span>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="name">Test queue time &middot; p90</div>
+        <div class="row">
+          <span class="from">431s</span>
+          <span class="arrow">&rarr;</span>
+          <span class="to">352s</span>
+          <span class="delta-pill">&minus;18%</span>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="name">Test end-to-end duration &middot; p90</div>
+        <div class="row">
+          <span class="from">6,800s</span>
+          <span class="arrow">&rarr;</span>
+          <span class="to">5,770s</span>
+          <span class="delta-pill">&minus;15%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reliability parity -->
+    <div class="parity-row">
+      <div class="parity">
+        <div class="icon">&#x2713;</div>
+        <div class="body">
+          <h3>Reliability at parity with EC2</h3>
+          <p>Shadow-mode failure rate: <code>EC2 2.98%</code> vs <code>OSDC 3.44%</code> across <strong>138K+ paired job runs</strong> &mdash; on a brand-new platform, against a 4-year-mature system.</p>
+        </div>
+      </div>
+      <div class="parity">
+        <div class="icon">&#x2261;</div>
+        <div class="body">
+          <h3>Apples-to-apples methodology</h3>
+          <p>Identical workflow jobs dispatched to both fleets simultaneously since 2026-05-24. Queue time = GHA queue + container-init &mdash; the metric users actually feel.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      Source: OSDC shadow-mode comparison stats, since 2026-05-24 &middot; 169,505 paired runs total &middot; 138,296 excluding two known-broken job types (fixes landed)
+    </div>
+  </body>
+</html>

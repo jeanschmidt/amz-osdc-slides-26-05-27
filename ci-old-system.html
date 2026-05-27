@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Old System</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; width: 100%; overflow: hidden; background: #0f172a; }
+
+      .canvas {
+        width: 1920px; height: 1080px; position: absolute; top: 0; left: 0;
+        transform-origin: top left;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #e8ddd4;
+      }
+
+      .legacy-badge {
+        position: absolute; top: 30px; right: 50px;
+        background: rgba(239,83,80,0.12); color: #ef9a9a;
+        border: 1.5px solid rgba(239,83,80,0.4);
+        padding: 6px 16px; border-radius: 20px;
+        font-size: 0.8rem; font-weight: 700; letter-spacing: 1px;
+      }
+
+      .slide-title {
+        font-size: 2.4rem; font-weight: 700; letter-spacing: -1px;
+        background: linear-gradient(90deg, #ef9a9a, #ce93d8);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      }
+
+      .columns {
+        position: absolute; top: 130px; left: 60px;
+        width: 1800px; height: 880px;
+        display: flex; gap: 40px;
+      }
+
+      .col-left, .col-right { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+      .col-header {
+        font-size: 0.85rem; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 1.5px; padding-bottom: 10px; margin-bottom: 16px;
+        border-bottom: 2px solid;
+      }
+      .col-header-pain { color: #ef9a9a; border-color: rgba(239,154,154,0.3); }
+      .col-header-arch { color: #FFB347; border-color: rgba(255,179,71,0.3); }
+
+      .pain-list { display: flex; flex-direction: column; gap: 14px; }
+      .pain {
+        background: rgba(239,83,80,0.04);
+        border: 1px solid rgba(239,83,80,0.15);
+        border-left: 3px solid #ef5350;
+        border-radius: 10px;
+        padding: 14px 18px;
+        display: flex; gap: 14px; align-items: flex-start;
+      }
+      .pain-num {
+        flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+        background: rgba(239,83,80,0.18); color: #ef9a9a;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 0.85rem; font-weight: 700;
+      }
+      .pain-body { flex: 1; min-width: 0; }
+      .pain-body h3 { font-size: 1rem; color: #fcd9d9; margin-bottom: 4px; font-weight: 700; }
+      .pain-body p { font-size: 0.78rem; color: rgba(203,213,225,0.65); line-height: 1.5; }
+      .pain-body code {
+        font-family: "SF Mono", Menlo, monospace; font-size: 0.72rem;
+        background: rgba(0,0,0,0.3); padding: 1px 5px; border-radius: 3px;
+        color: #fbc2c2;
+      }
+
+      .arch-canvas {
+        position: relative; flex: 1; min-height: 0;
+        background: rgba(255,179,71,0.02);
+        border: 1px solid rgba(255,179,71,0.12);
+        border-radius: 12px;
+        padding: 26px 22px;
+      }
+
+      .node {
+        position: absolute; border: 1.8px solid; border-radius: 8px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center; padding: 8px 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+      }
+      .node-l { font-size: 0.8rem; font-weight: 700; line-height: 1.2; }
+      .node-s { font-size: 0.62rem; color: #a89080; margin-top: 3px; line-height: 1.25; }
+
+      .n-gh    { background: #15171c; border-color: #cbd5e1; color: #e2e8f0; }
+      .n-aws   { background: #1e1408; border-color: #FF9900; color: #FFB347; }
+      .n-lam   { background: #1e1408; border-color: #FFB347; color: #FFD08A; }
+      .n-sqs   { background: #15110a; border-color: #d97706; color: #fcd34d; }
+      .n-ec2   { background: #14201a; border-color: #7cb342; color: #c8e6a0; }
+      .n-redis { background: #1a1010; border-color: #b71c1c; color: #ef9a9a; }
+
+      svg.flow {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        pointer-events: none;
+      }
+      svg.flow line, svg.flow path {
+        stroke: #64748b; stroke-width: 2; fill: none; stroke-linecap: round;
+      }
+      svg.flow .dash { stroke-dasharray: 6,4; }
+      svg.flow text {
+        fill: #94a3b8; font-size: 10px; font-family: "SF Mono", monospace;
+      }
+
+      .sidebar {
+        margin-top: 16px;
+        background: rgba(15,23,42,0.5);
+        border: 1px dashed rgba(255,179,71,0.25);
+        border-radius: 8px;
+        padding: 12px 16px;
+      }
+      .sidebar h4 {
+        font-size: 0.7rem; color: #FFB347; text-transform: uppercase;
+        letter-spacing: 1px; margin-bottom: 6px;
+      }
+      .sidebar p { font-size: 0.72rem; color: rgba(148,163,184,0.7); line-height: 1.55; }
+    </style>
+  </head>
+  <body>
+    <div class="canvas" id="canvas">
+
+      <div class="legacy-badge">LEGACY &middot; REPLACED</div>
+
+      <div style="position:absolute; top:38px; left:60px;">
+        <div class="slide-title">The Old System &mdash; terraform-aws-github-runner</div>
+        <div style="font-size:0.95rem; color:#475569; margin-top:4px;">
+          EC2 + Lambda autoscaler (Philips Labs fork) &mdash; what we replaced
+        </div>
+      </div>
+
+      <div class="columns">
+
+        <!-- LEFT: Pain points -->
+        <div class="col-left">
+          <div class="col-header col-header-pain">Pain Points</div>
+          <div class="pain-list">
+
+            <div class="pain">
+              <div class="pain-num">1</div>
+              <div class="pain-body">
+                <h3>6K+ lines of TypeScript across 4 Lambdas</h3>
+                <p><code>runners.ts</code> alone is 957 LOC mixing AMI lookup, EC2 <code>RunInstances</code>, multi-region fan-out, and root-volume swap reuse. <code>metrics.ts</code> is 1,880 LOC.</p>
+              </div>
+            </div>
+
+            <div class="pain">
+              <div class="pain-num">2</div>
+              <div class="pain-body">
+                <h3>Stochastic scaling heuristics</h3>
+                <p>&ldquo;50% of the time, add 2 extra runners&rdquo; to paper over silent provisioning failures. Hand-rolled imperative logic, not declarative desired-state convergence.</p>
+              </div>
+            </div>
+
+            <div class="pain">
+              <div class="pain-num">3</div>
+              <div class="pain-body">
+                <h3>Ad-hoc distributed state</h3>
+                <p>ElastiCache Redis for locks, bespoke SQS retry plumbing with jitter, manual message deletion to avoid head-of-line blocking on the FIFO queue.</p>
+              </div>
+            </div>
+
+            <div class="pain">
+              <div class="pain-num">4</div>
+              <div class="pain-body">
+                <h3>AMI bake pipeline out-of-band</h3>
+                <p>Every OS patch = full image rebuild. 4 launch templates &times; N regions. Adding a runner flavor touches Terraform + Lambda env + AMI pipeline.</p>
+              </div>
+            </div>
+
+            <div class="pain">
+              <div class="pain-num">5</div>
+              <div class="pain-body">
+                <h3>Hard to support multi-region / multi-cluster</h3>
+                <p>No native primitive for master-master replication. Each region runs its own Lambdas + Redis + SQS &mdash; runner state stays siloed; cross-region failover means duplicated infra and bespoke sync.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT: Diagram -->
+        <div class="col-right">
+          <div class="col-header col-header-arch">Architecture</div>
+
+          <div class="arch-canvas">
+            <svg class="flow" viewBox="0 0 820 600" preserveAspectRatio="none">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <polygon points="0,0 10,5 0,10" fill="#64748b"/>
+                </marker>
+              </defs>
+
+              <!-- GitHub -> API Gateway -->
+              <line x1="135" y1="60" x2="240" y2="60" marker-end="url(#arr)"/>
+              <text x="148" y="52">workflow_job</text>
+
+              <!-- API GW -> webhook Lambda -->
+              <line x1="370" y1="60" x2="475" y2="60" marker-end="url(#arr)"/>
+              <text x="385" y="52">HMAC verify</text>
+
+              <!-- webhook -> SQS -->
+              <line x1="555" y1="100" x2="555" y2="175" marker-end="url(#arr)"/>
+              <text x="565" y="140">enqueue</text>
+
+              <!-- SQS -> scale_up -->
+              <line x1="475" y1="215" x2="370" y2="215" marker-end="url(#arr)"/>
+              <text x="380" y="207">consume</text>
+
+              <!-- Redis ↔ scale_up -->
+              <line x1="155" y1="245" x2="225" y2="225" marker-end="url(#arr)" class="dash"/>
+              <line x1="225" y1="245" x2="155" y2="265" marker-end="url(#arr)" class="dash"/>
+              <text x="155" y="282">locks &middot; caches</text>
+
+              <!-- scale_up -> EC2 RunInstances -->
+              <line x1="290" y1="255" x2="290" y2="345" marker-end="url(#arr)"/>
+              <text x="300" y="305">RunInstances</text>
+
+              <!-- EC2 polls GH (right side, dashed) -->
+              <path d="M 395 380 Q 700 380 700 100 Q 700 60 145 60" class="dash" marker-end="url(#arr)" fill="none"/>
+              <text x="520" y="375">runner polls GitHub</text>
+
+              <!-- CloudWatch -> scale_down -->
+              <line x1="555" y1="450" x2="555" y2="395" marker-end="url(#arr)"/>
+              <text x="565" y="425">schedule</text>
+
+              <!-- scale_down -> EC2 terminate -->
+              <line x1="475" y1="370" x2="390" y2="370" marker-end="url(#arr)"/>
+              <text x="370" y="362" text-anchor="end">terminate</text>
+            </svg>
+
+            <!-- Nodes (positions in % of arch-canvas 820x600 viewBox) -->
+            <div class="node n-gh" style="left:0.6%; top:5%; width:15%; height:9.5%;">
+              <div class="node-l">GitHub</div>
+              <div class="node-s">webhook events</div>
+            </div>
+
+            <div class="node n-aws" style="left:28%; top:5%; width:17%; height:9.5%;">
+              <div class="node-l">API Gateway</div>
+              <div class="node-s">HTTPS endpoint</div>
+            </div>
+
+            <div class="node n-lam" style="left:55.5%; top:5%; width:18%; height:9.5%;">
+              <div class="node-l">webhook Lambda</div>
+              <div class="node-s">filter &middot; route &middot; enqueue</div>
+            </div>
+
+            <div class="node n-sqs" style="left:55.5%; top:25%; width:18%; height:12%;">
+              <div class="node-l">SQS FIFO</div>
+              <div class="node-s">queued_builds<br/>+ retry + 2&times; DLQ</div>
+            </div>
+
+            <div class="node n-lam" style="left:28%; top:32%; width:17%; height:12%;">
+              <div class="node-l">scale_up Lambda</div>
+              <div class="node-s">heuristics &middot; retry<br/>multi-region fan-out</div>
+            </div>
+
+            <div class="node n-redis" style="left:0.6%; top:36%; width:15%; height:10%;">
+              <div class="node-l">ElastiCache Redis</div>
+              <div class="node-s">locks &middot; LRU cache</div>
+            </div>
+
+            <div class="node n-ec2" style="left:23%; top:56%; width:27%; height:14%;">
+              <div class="node-l">EC2 Runner Instance</div>
+              <div class="node-s">baked AMI &middot; user-data registers<br/>runs job, polls GitHub</div>
+            </div>
+
+            <div class="node n-lam" style="left:55.5%; top:58%; width:18%; height:12%;">
+              <div class="node-l">scale_down Lambda</div>
+              <div class="node-s">poll GH &middot; reap idle<br/>terminate stale</div>
+            </div>
+
+            <div class="node n-aws" style="left:55.5%; top:78%; width:18%; height:9.5%;">
+              <div class="node-l">CloudWatch Schedule</div>
+              <div class="node-s">cron trigger</div>
+            </div>
+          </div>
+
+          <div class="sidebar">
+            <h4>Also in the stack</h4>
+            <p>
+              <code style="font-family:'SF Mono',monospace; color:#fcd9d9;">scale_up_chron</code> (proactive top-up) &middot;
+              <code style="font-family:'SF Mono',monospace; color:#fcd9d9;">runner-binaries-syncer</code> &middot;
+              4&times; launch templates (linux / linux-nvidia / arm64 / windows) &middot;
+              2&times; SQS + 2&times; DLQ &middot;
+              SSM Parameter Store for registration tokens &middot;
+              KMS for webhook secrets
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <script>
+      function scaleCanvas() {
+        const c = document.getElementById('canvas');
+        const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        c.style.transform = `scale(${s})`;
+        c.style.left = ((window.innerWidth - 1920 * s) / 2) + 'px';
+        c.style.top = ((window.innerHeight - 1080 * s) / 2) + 'px';
+      }
+      scaleCanvas();
+      window.addEventListener('resize', scaleCanvas);
+    </script>
+  </body>
+</html>
